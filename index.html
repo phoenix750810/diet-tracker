@@ -419,6 +419,16 @@
     /* =========================================================================
        3. FORMS & INPUTS
        ========================================================================= */
+    .form-group,
+    .body-form-grid > div,
+    .modal-row-2 > div,
+    .modal-row-5 > div {
+      min-width: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
     .form-label {
       display: block;
       font-size: 0.78rem;
@@ -427,18 +437,64 @@
       margin-bottom: 5px;
     }
 
-    .form-input, .form-select, .form-textarea {
+    .form-input,
+    .form-select,
+    input[type="text"],
+    input[type="number"],
+    input[type="password"],
+    input[type="url"],
+    input[type="date"],
+    select {
+      box-sizing: border-box;
       width: 100%;
-      padding: 9px 12px;
+      max-width: 100%;
+      min-width: 0;
+      height: 42px;
+      padding: 0 12px;
+      font-size: 15px;
+      border: 1px solid #d7e2db;
       border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #fcfbf8;
-      font-size: 0.88rem;
-      color: var(--text-main);
+      background: #f8faf8;
+      color: #1f2d27;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .form-input:focus, .form-select:focus, .form-textarea:focus {
+    /* iOS Safari 原生日期欄位防溢出與高度統一修正 */
+    input[type="date"] {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      height: 42px !important;
+      line-height: 40px;
+      padding: 0 12px;
+      text-align: left;
+      overflow: hidden;
+    }
+
+    input[type="date"]::-webkit-date-and-time-value {
+      text-align: left;
+      margin: 0;
+    }
+
+    .form-textarea {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid #d7e2db;
+      background: #f8faf8;
+      font-size: 15px;
+      color: #1f2d27;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus,
+    input[type="date"]:focus {
       outline: none;
       border-color: var(--mint);
       box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
@@ -804,7 +860,7 @@
     /* Body Quick Form Grid */
     .body-form-grid {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 12px;
     }
 
@@ -993,13 +1049,13 @@
 
     .modal-row-2 {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
     }
 
     .modal-row-5 {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 8px;
     }
 
@@ -1055,7 +1111,7 @@
       .meal-grid { grid-template-columns: repeat(2, 1fr); }
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
       .analytics-bottom-grid { grid-template-columns: 1fr; }
-      .body-form-grid { grid-template-columns: repeat(3, 1fr); }
+      .body-form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .col-cal, .col-pro, .col-kw { grid-column: span 12; }
     }
 
@@ -1066,8 +1122,8 @@
       .tab-btn { font-size: 0.8rem; padding: 9px 4px; }
       .meal-grid { grid-template-columns: 1fr; }
       .body-sub-charts-grid { grid-template-columns: 1fr; }
-      .body-form-grid { grid-template-columns: repeat(2, 1fr); }
-      .modal-row-5 { grid-template-columns: repeat(2, 1fr); }
+      .body-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .modal-row-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .chart-box-weight { height: 300px; }
       .chart-box-nutrition { height: 300px; }
       .card { padding: 14px 15px; }
