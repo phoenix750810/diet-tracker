@@ -56,7 +56,7 @@
 
   <style>
     body {
-      background-color: #f6f4ef;
+      background-color: #f7f5f0;
       color: #1f2937;
       -webkit-font-smoothing: antialiased;
       padding-bottom: env(safe-area-inset-bottom);
@@ -257,6 +257,7 @@
               <button onclick="setAnalyticsRange('1M')" data-ar="1M" class="ar-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">1M</button>
               <button onclick="setAnalyticsRange('3M')" data-ar="3M" class="ar-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">3M</button>
               <button onclick="setAnalyticsRange('6M')" data-ar="6M" class="ar-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">6M</button>
+              <button onclick="setAnalyticsRange('ALL')" data-ar="ALL" class="ar-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">全部</button>
             </div>
 
             <!-- Granularity Toggle -->
@@ -281,7 +282,7 @@
           </span>
           <label class="inline-flex items-center gap-1.5 bg-warm-50 px-2.5 py-1.5 rounded-xl border border-stone-200">
             <span class="text-stone-500">熱量下限</span>
-            <input type="number" id="goal-cal-min" value="1200" step="50" onchange="updateGoals()" class="w-14 font-bold text-stone-800 bg-transparent text-right focus:outline-none" />
+            <input type="number" id="goal-cal-min" value="1250" step="50" onchange="updateGoals()" class="w-14 font-bold text-stone-800 bg-transparent text-right focus:outline-none" />
             <span class="text-stone-400">kcal</span>
           </label>
           <label class="inline-flex items-center gap-1.5 bg-warm-50 px-2.5 py-1.5 rounded-xl border border-stone-200">
@@ -305,13 +306,24 @@
       <!-- 4 KPI Cards -->
       <div id="analytics-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
 
-      <!-- Main Dual-Axis Chart (Calories Bar + Goal Lines + Protein Line) -->
-      <div class="bg-white rounded-2xl border border-stone-200/90 shadow-xs p-4 sm:p-5">
-        <div class="mb-3">
-          <h2 class="text-base font-bold text-stone-800">每日熱量與蛋白質趨勢（雙軸）</h2>
-          <p class="text-xs text-stone-500">柱狀：熱量 (kcal，附目標上下限虛線) ・ 折線：蛋白質 (g)</p>
+      <!-- Main Nutrition Trend Chart with 6-Metric Switcher -->
+      <div class="bg-white rounded-2xl border border-stone-200/90 shadow-xs p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-stone-800">營養攝取趨勢圖</h2>
+            <p class="text-xs text-stone-500 mt-0.5">虛線代表妳設定的每日目標參考線</p>
+          </div>
+          <!-- 6 Metric Pill Switcher -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="setAnalyticsMetric('kcal')" data-am="kcal" class="am-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">熱量</button>
+            <button onclick="setAnalyticsMetric('protein')" data-am="protein" class="am-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">蛋白質</button>
+            <button onclick="setAnalyticsMetric('carbs')" data-am="carbs" class="am-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">碳水</button>
+            <button onclick="setAnalyticsMetric('fat')" data-am="fat" class="am-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">脂肪</button>
+            <button onclick="setAnalyticsMetric('fiber')" data-am="fiber" class="am-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">纖維</button>
+            <button onclick="setAnalyticsMetric('dual')" data-am="dual" class="am-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">熱量+蛋白雙軸</button>
+          </div>
         </div>
-        <div class="relative h-[280px] sm:h-[320px] w-full">
+        <div class="relative h-[290px] sm:h-[340px] w-full">
           <canvas id="chart-nutrition-dual"></canvas>
         </div>
       </div>
@@ -325,32 +337,32 @@
             <p class="text-xs text-stone-500 mb-4">蛋白質 4 kcal/g・碳水 4 kcal/g・脂肪 9 kcal/g</p>
           </div>
           <div class="relative h-[220px] w-full flex items-center justify-center">
-            <canvas id="chart-macro-doughnut"></canvas>
+      <!-- 3 Body Trend Charts: Top 1 Full-Width Weight + Bottom 2 Side-by-Side Fat & Muscle -->
+      <div class="space-y-4">
+        <!-- Top Full-Width Weight Chart -->
+        <div class="bg-white rounded-2xl border border-stone-200/90 shadow-xs p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm sm:text-base font-bold text-stone-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-mint-500"></span> 體重趨勢圖 (kg)
+            </h3>
+            <span class="text-[11px] text-stone-400">滑鼠移至圓點可查看備註（施打日／生理期）</span>
           </div>
-          <div id="macro-summary-box" class="mt-4 bg-mint-50/70 border border-mint-200/80 rounded-xl p-3 text-xs text-stone-700 leading-relaxed"></div>
+          <div class="relative h-[320px] sm:h-[360px] w-full"><canvas id="chart-body-weight"></canvas></div>
         </div>
 
-        <!-- Daily Nutrition Summary Table (8 cols) -->
-        <div class="lg:col-span-8 bg-white rounded-2xl border border-stone-200/90 shadow-xs overflow-hidden flex flex-col">
-          <div class="px-4 sm:px-5 py-3.5 border-b border-stone-100 flex items-center justify-between">
-            <h2 class="text-base font-bold text-stone-800">每日營養彙總表</h2>
-            <span id="daily-table-count" class="text-xs text-stone-500">0 天</span>
+        <!-- Bottom 2-Column Side-by-Side Charts -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl border border-stone-200/90 shadow-xs p-4 sm:p-5">
+            <h3 class="text-sm sm:text-base font-bold text-stone-800 mb-3 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> 體脂率趨勢圖 (%)
+            </h3>
+            <div class="relative h-[260px] sm:h-[280px] w-full"><canvas id="chart-body-fat"></canvas></div>
           </div>
-          <div class="overflow-x-auto flex-1">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-warm-50 text-xs font-semibold text-stone-500 border-b border-stone-200">
-                  <th class="py-2.5 px-4">日期</th>
-                  <th class="py-2.5 px-3 text-right">熱量 (kcal)</th>
-                  <th class="py-2.5 px-3 text-right">蛋白質 (g)</th>
-                  <th class="py-2.5 px-3 text-right">碳水 (g)</th>
-                  <th class="py-2.5 px-3 text-right">脂肪 (g)</th>
-                  <th class="py-2.5 px-3 text-right">纖維 (g)</th>
-                  <th class="py-2.5 px-4 text-center">狀態</th>
-                </tr>
-              </thead>
-              <tbody id="daily-summary-tbody" class="divide-y divide-stone-100 text-sm"></tbody>
-            </table>
+          <div class="bg-white rounded-2xl border border-stone-200/90 shadow-xs p-4 sm:p-5">
+            <h3 class="text-sm sm:text-base font-bold text-stone-800 mb-3 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> 骨骼肌率趨勢圖 (%)
+            </h3>
+            <div class="relative h-[260px] sm:h-[280px] w-full"><canvas id="chart-body-muscle"></canvas></div>
           </div>
         </div>
       </div>
@@ -624,27 +636,27 @@
       { date: '2026-12-02', meal: '午餐', content: '21Plus藜麥毛豆嫩雞丁、青菜海帶丸子湯', kcal: 254.0, protein: 17.2, carbs: 18.1, fat: 12.7, fiber: 5.2, note: '21Plus藜麥毛豆嫩雞丁1包(100g)、青菜60g、海帶片30g、丸子1顆(28g)、清湯約450ml' },
       { date: '2026-12-02', meal: '下午茶', content: '博客蒜香黑胡椒雞胸肉', kcal: 112.0, protein: 20.0, carbs: 2.3, fat: 2.5, fiber: 0.0, note: '1包100g' },
       { date: '2026-12-02', meal: '晚餐', content: '燙大陸妹、滷豆腐、扁食湯圓分食', kcal: 360.0, protein: 19.0, carbs: 32.6, fat: 17.0, fiber: 3.1, note: '燙大陸妹1盤(130g，微醬汁無肥肉燥)、滷豆腐1塊(65g)、扁食5顆、鮮肉湯圓1顆、豆芽菜30g、清湯2口' },
-    ];
-
+    // Full 86 real body measurement records (2026-08-31 to 2026-12-01)
     const PRELOADED_BODY = [
-      { date: '2026-08-31', weight: 73.0, fat: 32.1, muscle: null, waist: null, note: '施打日' },
-      { date: '2026-09-07', weight: 70.9, fat: 31.6, muscle: null, waist: null, note: '施打日' },
-      { date: '2026-09-14', weight: 70.4, fat: 31.3, muscle: null, waist: null, note: '施打日' },
-      { date: '2026-09-21', weight: 68.9, fat: 32.5, muscle: 25.5, waist: null, note: '施打日' },
-      { date: '2026-09-28', weight: 69.9, fat: 31.3, muscle: 25.6, waist: null, note: '施打日' },
-      { date: '2026-10-06', weight: 68.1, fat: 30.7, muscle: 26.5, waist: null, note: '施打日' },
-      { date: '2026-10-13', weight: 67.4, fat: 30.5, muscle: 26.5, waist: null, note: '施打日' },
-      { date: '2026-10-20', weight: 66.9, fat: 29.6, muscle: 26.6, waist: null, note: '施打日' },
-      { date: '2026-10-25', weight: 66.9, fat: null, muscle: null, waist: null, note: '生理期第一天' },
-      { date: '2026-10-27', weight: 66.3, fat: 28.9, muscle: 26.9, waist: null, note: '施打日' },
-      { date: '2026-11-03', weight: 65.9, fat: null, muscle: null, waist: null, note: '施打日' },
-      { date: '2026-11-10', weight: 65.1, fat: null, muscle: null, waist: null, note: '施打日' },
-      { date: '2026-11-17', weight: 64.9, fat: 29.2, muscle: 27.0, waist: null, note: '施打日' },
-      { date: '2026-11-24', weight: 64.2, fat: 28.3, muscle: 27.3, waist: null, note: '施打日' },
-      { date: '2026-11-28', weight: 63.4, fat: null, muscle: null, waist: null, note: '' },
-      { date: '2026-11-30', weight: 64.2, fat: null, muscle: null, waist: null, note: '' },
-      { date: '2026-12-01', weight: 63.9, fat: 27.8, muscle: 27.5, waist: null, note: '' },
-    ];
+      ['2026-08-31',73.0,32.1,null,'施打日'], ['2026-09-02',72.0,null,null,''], ['2026-09-03',71.8,null,null,''], ['2026-09-04',71.4,null,null,''], ['2026-09-05',71.0,null,null,''],
+      ['2026-09-07',70.9,31.6,null,'施打日'], ['2026-09-08',71.3,null,null,''], ['2026-09-09',70.9,null,null,''], ['2026-09-10',70.4,null,null,''], ['2026-09-11',70.4,null,null,''],
+      ['2026-09-12',70.3,null,null,''], ['2026-09-13',70.0,null,null,''], ['2026-09-14',70.4,31.3,null,'施打日'], ['2026-09-15',70.3,null,null,''], ['2026-09-16',69.9,null,null,''],
+      ['2026-09-17',70.0,null,null,''], ['2026-09-18',69.4,null,null,''], ['2026-09-19',68.8,null,null,''], ['2026-09-20',68.6,null,null,''], ['2026-09-21',68.9,32.5,25.5,'施打日'],
+      ['2026-09-22',69.4,null,null,''], ['2026-09-23',69.5,null,null,''], ['2026-09-24',69.6,null,null,''], ['2026-09-28',69.9,31.3,25.6,'施打日'], ['2026-09-29',69.4,null,null,''],
+      ['2026-09-30',68.2,null,null,''], ['2026-10-01',67.9,null,null,''], ['2026-10-02',68.0,null,null,''], ['2026-10-03',67.9,null,null,''], ['2026-10-04',67.7,null,null,''],
+      ['2026-10-05',68.2,null,null,''], ['2026-10-06',68.1,30.7,26.5,'施打日'], ['2026-10-07',67.9,null,null,''], ['2026-10-08',68.1,null,null,''], ['2026-10-09',67.4,null,null,''],
+      ['2026-10-10',67.9,null,null,''], ['2026-10-11',67.9,null,null,''], ['2026-10-12',67.9,null,null,''], ['2026-10-13',67.4,30.5,26.5,'施打日'], ['2026-10-14',67.1,null,null,''],
+      ['2026-10-15',66.9,null,null,''], ['2026-10-16',66.9,null,null,''], ['2026-10-17',66.2,null,null,''], ['2026-10-18',66.6,null,null,''], ['2026-10-19',66.8,null,null,''],
+      ['2026-10-20',66.9,29.6,26.6,'施打日'], ['2026-10-21',66.8,null,null,''], ['2026-10-23',66.6,null,null,''], ['2026-10-24',66.8,null,null,''], ['2026-10-25',66.9,null,null,'生理期第一天'],
+      ['2026-10-26',66.4,null,null,''], ['2026-10-27',66.3,28.9,26.9,'施打日'], ['2026-10-28',66.1,null,null,''], ['2026-10-29',65.8,null,null,''], ['2026-10-30',65.3,null,null,''],
+      ['2026-10-31',65.1,null,null,''], ['2026-11-01',65.2,null,null,''], ['2026-11-02',66.4,null,null,''], ['2026-11-03',65.9,null,null,'施打日'], ['2026-11-04',65.9,null,null,''],
+      ['2026-11-05',65.9,null,null,''], ['2026-11-06',66.3,null,null,''], ['2026-11-07',65.5,null,null,''], ['2026-11-08',65.3,null,null,''], ['2026-11-09',65.5,null,null,''],
+      ['2026-11-10',65.1,null,null,'施打日'], ['2026-11-11',65.0,null,null,''], ['2026-11-12',64.9,null,null,''], ['2026-11-13',64.7,null,null,''], ['2026-11-14',64.7,null,null,''],
+      ['2026-11-15',64.4,null,null,''], ['2026-11-16',65.4,null,null,''], ['2026-11-17',64.9,29.2,27.0,'施打日'], ['2026-11-18',64.9,null,null,''], ['2026-11-19',64.8,null,null,''],
+      ['2026-11-20',64.8,null,null,''], ['2026-11-21',64.5,null,null,''], ['2026-11-22',63.9,null,null,''], ['2026-11-23',63.8,null,null,''], ['2026-11-24',64.2,28.3,27.3,'施打日'],
+      ['2026-11-25',63.9,null,null,''], ['2026-11-26',64.0,null,null,''], ['2026-11-27',63.5,null,null,''], ['2026-11-28',63.4,null,null,''], ['2026-11-30',64.2,null,null,''],
+      ['2026-12-01',63.9,27.8,27.5,'']
+    ].map(([date, weight, fat, muscle, note]) => ({ date, weight, fat, muscle, waist: null, note }));
 
     // =========================================================================
     // 2. STATE & STORAGE
@@ -666,13 +678,14 @@
       lastSync: '',
       meals: [],
       body: [],
-      goals: { calMin: 1200, calMax: 1350, protein: 80, fiber: 15 },
+      goals: { calMin: 1250, calMax: 1350, protein: 80, fiber: 15 },
       // Tab 1 Filters
       mealType: '全部',
       calMax: 800,
       // Tab 2 Analytics
       analyticsRange: '1M',
       analyticsGranularity: 'day',
+      analyticsMetric: 'kcal',
       // Tab 3 Body
       bodyRange: 'ALL',
       // Charts
@@ -1092,8 +1105,13 @@
       renderAnalytics();
     }
 
+    function setAnalyticsMetric(m) {
+      state.analyticsMetric = m;
+      renderAnalytics();
+    }
+
     function updateGoals() {
-      state.goals.calMin = Number(document.getElementById('goal-cal-min').value) || 1200;
+      state.goals.calMin = Number(document.getElementById('goal-cal-min').value) || 1250;
       state.goals.calMax = Number(document.getElementById('goal-cal-max').value) || 1350;
       state.goals.protein = Number(document.getElementById('goal-protein').value) || 80;
       state.goals.fiber = Number(document.getElementById('goal-fiber').value) || 15;
@@ -1141,16 +1159,22 @@
         const monday = new Date(dt);
         monday.setDate(dt.getDate() - day + (day === 0 ? -6 : 1));
         const key = `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`;
-        if (!map.has(key)) map.set(key, { label: `${key.slice(5)}週`, kcal: 0, protein: 0, days: 0 });
+        if (!map.has(key)) map.set(key, { label: `${key.slice(5)}週`, kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, days: 0 });
         const w = map.get(key);
         w.kcal += d.kcal;
         w.protein += d.protein;
+        w.carbs += d.carbs;
+        w.fat += d.fat;
+        w.fiber += d.fiber;
         w.days += 1;
       });
       return Array.from(map.values()).map(w => ({
         label: w.label,
         kcal: +(w.kcal / w.days).toFixed(1),
-        protein: +(w.protein / w.days).toFixed(1)
+        protein: +(w.protein / w.days).toFixed(1),
+        carbs: +(w.carbs / w.days).toFixed(1),
+        fat: +(w.fat / w.days).toFixed(1),
+        fiber: +(w.fiber / w.days).toFixed(1)
       }));
     }
 
@@ -1167,21 +1191,149 @@
           ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-mint-700 shadow-xs transition'
           : 'px-3 py-1.5 rounded-lg text-xs font-medium text-stone-500 hover:text-stone-800 transition';
       });
+      document.querySelectorAll('.am-btn').forEach(btn => {
+        const active = btn.dataset.am === state.analyticsMetric;
+        btn.className = active
+          ? 'am-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#1f6b4b] text-white shadow-xs transition'
+          : 'am-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-warm-100 text-stone-600 hover:bg-warm-200 transition';
+      });
 
       const daily = getDailyNutrition(state.analyticsRange);
-      const n = daily.length;
-      const kpiEl = document.getElementById('analytics-kpis');
-      const tbody = document.getElementById('daily-summary-tbody');
-      document.getElementById('daily-table-count').textContent = `${n} 天`;
+      // Main Nutrition Chart (6-metric switcher)
+      const series = state.analyticsGranularity === 'week'
+        ? groupDailyByWeek(daily)
+        : daily.map(d => ({
+            label: d.date.slice(5),
+            kcal: Math.round(d.kcal),
+            protein: +d.protein.toFixed(1),
+            carbs: +d.carbs.toFixed(1),
+            fat: +d.fat.toFixed(1),
+            fiber: +d.fiber.toFixed(1)
+          }));
+      const labels = series.map(s => s.label);
+      const ctxDual = document.getElementById('chart-nutrition-dual').getContext('2d');
 
-      if (state.charts.dual) { state.charts.dual.destroy(); state.charts.dual = null; }
-      if (state.charts.doughnut) { state.charts.doughnut.destroy(); state.charts.doughnut = null; }
+      if (state.analyticsMetric === 'dual') {
+        state.charts.dual = new Chart(ctxDual, {
+          data: {
+            labels,
+            datasets: [
+              {
+                type: 'bar',
+                label: '每日熱量 (kcal)',
+                data: series.map(s => s.kcal),
+                backgroundColor: 'rgba(16, 185, 129, 0.72)',
+                borderRadius: 8,
+                maxBarThickness: 36,
+                yAxisID: 'y',
+                order: 2
+              },
+              {
+                type: 'line',
+                label: '每日蛋白質 (g)',
+                data: series.map(s => s.protein),
+                borderColor: '#1f6b4b',
+                backgroundColor: '#ffffff',
+                borderWidth: 2.5,
+                tension: 0.4,
+                pointRadius: 4,
+                pointBorderWidth: 2,
+                yAxisID: 'y1',
+                order: 1
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+            scales: {
+              x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+              y: { position: 'left', beginAtZero: true, title: { display: true, text: '熱量 (kcal)', font: { size: 11 } }, grid: { color: '#f3f1ec' } },
+              y1: { position: 'right', beginAtZero: true, title: { display: true, text: '蛋白質 (g)', font: { size: 11 } }, grid: { drawOnChartArea: false } }
+            }
+          }
+        });
+      } else {
+        const metricConfigs = {
+          kcal: {
+            label: '每日熱量 (kcal)', unit: 'kcal', color: '#1f6b4b', fill: 'rgba(31, 107, 75, 0.12)',
+            data: series.map(s => s.kcal),
+            refs: [
+              { label: `目標上限 (${state.goals.calMax})`, val: state.goals.calMax, color: '#e11d48' },
+              { label: `目標下限 (${state.goals.calMin})`, val: state.goals.calMin, color: '#f59e0b' }
+            ]
+          },
+          protein: {
+            label: '每日蛋白質 (g)', unit: 'g', color: '#10b981', fill: 'rgba(16, 185, 129, 0.14)',
+            data: series.map(s => s.protein),
+            refs: [{ label: `蛋白質目標 (${state.goals.protein}g)`, val: state.goals.protein, color: '#1f6b4b' }]
+          },
+          carbs: {
+            label: '每日碳水 (g)', unit: 'g', color: '#d97706', fill: 'rgba(217, 119, 6, 0.12)',
+            data: series.map(s => s.carbs),
+            refs: [{ label: '低碳參考線 (100g)', val: 100, color: '#f59e0b' }]
+          },
+          fat: {
+            label: '每日脂肪 (g)', unit: 'g', color: '#e11d48', fill: 'rgba(225, 29, 72, 0.10)',
+            data: series.map(s => s.fat),
+            refs: [{ label: '脂肪參考線 (50g)', val: 50, color: '#fb7185' }]
+          },
+          fiber: {
+            label: '每日膳食纖維 (g)', unit: 'g', color: '#0d9488', fill: 'rgba(13, 148, 136, 0.12)',
+            data: series.map(s => s.fiber),
+            refs: [{ label: `纖維目標 (${state.goals.fiber}g)`, val: state.goals.fiber, color: '#0f766e' }]
+          }
+        };
+        const cfg = metricConfigs[state.analyticsMetric] || metricConfigs.kcal;
+        const datasets = [
+          {
+            label: cfg.label,
+            data: cfg.data,
+            borderColor: cfg.color,
+            backgroundColor: cfg.fill,
+            fill: true,
+            tension: 0.4,
+            borderWidth: 2.5,
+            pointRadius: 4.5,
+            pointHoverRadius: 6,
+            pointBackgroundColor: '#ffffff',
+            pointBorderColor: cfg.color,
+            pointBorderWidth: 2
+          },
+          ...cfg.refs.map(ref => ({
+            label: ref.label,
+            data: labels.map(() => ref.val),
+            borderColor: ref.color,
+            borderDash: [6, 5],
+            borderWidth: 1.8,
+            pointRadius: 0,
+            fill: false
+          }))
+        ];
 
-      if (!n) {
-        kpiEl.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-6 text-center text-sm text-stone-500 border border-stone-200">此區間尚無飲食紀錄</div>`;
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-xs text-stone-400">尚無資料</td></tr>`;
-        document.getElementById('macro-summary-box').textContent = '尚無足夠資料可分析。';
-        return;
+        state.charts.dual = new Chart(ctxDual, {
+          type: 'line',
+          data: { labels, datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 12, padding: 16, font: { size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y} ${cfg.unit}`
+                }
+              }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+              y: { grid: { color: '#f0ede6' }, ticks: { font: { size: 11 } } }
+            }
+          }
+        });
       }
 
       const avgKcal = Math.round(daily.reduce((s, d) => s + d.kcal, 0) / n);
@@ -1258,40 +1410,40 @@
               pointRadius: 4,
               yAxisID: 'y1',
               order: 1
-            },
-            {
-              type: 'line',
-              label: `熱量上限 (${state.goals.calMax})`,
-              data: labels.map(() => state.goals.calMax),
-              borderColor: '#f43f5e',
-              borderDash: [5, 5],
-              borderWidth: 1.5,
-              pointRadius: 0,
-              yAxisID: 'y',
-              order: 2
-            },
-            {
-              type: 'line',
-              label: `熱量下限 (${state.goals.calMin})`,
-              data: labels.map(() => state.goals.calMin),
-              borderColor: '#f59e0b',
-              borderDash: [5, 5],
-              borderWidth: 1.5,
-              pointRadius: 0,
-              yAxisID: 'y',
-              order: 2
-            }
-          ]
+      // 1. Weight Chart (highlight 施打日 + tooltip with full note)
+      state.charts.weight = new Chart(document.getElementById('chart-body-weight').getContext('2d'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: '體重 (kg)',
+            data: list.map(b => b.weight),
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+            fill: true,
+            tension: 0.35,
+            spanGaps: true,
+            pointBackgroundColor: list.map(b => isShotDay(b) ? '#f43f5e' : '#10b981'),
+            pointBorderColor: '#ffffff',
+            pointBorderWidth: 1.5,
+            pointRadius: list.map(b => isShotDay(b) ? 6 : (list.length > 40 ? 2.5 : 3.5)),
+            pointHoverRadius: 7
+          }]
         },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
-          scales: {
-            x: { grid: { display: false }, ticks: { font: { size: 11 } } },
-            y: { position: 'left', beginAtZero: true, title: { display: true, text: '熱量 (kcal)', font: { size: 11 } }, grid: { color: '#f3f1ec' } },
-            y1: { position: 'right', beginAtZero: true, title: { display: true, text: '蛋白質 (g)', font: { size: 11 } }, grid: { drawOnChartArea: false } }
+          ...baseOpts('kg'),
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: items => list[items[0].dataIndex]?.date || '',
+                label: ctx => `體重：${ctx.parsed.y} kg`,
+                afterLabel: ctx => {
+                  const note = list[ctx.dataIndex]?.note;
+                  return note ? `備註：${note}` : '';
+                }
+              }
+            }
           }
         }
       });
