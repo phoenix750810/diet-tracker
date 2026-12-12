@@ -1180,7 +1180,7 @@
               <button type="button" class="pill-btn active" data-meal-type="全部">全部</button>
               <button type="button" class="pill-btn" data-meal-type="早餐">早餐</button>
               <button type="button" class="pill-btn" data-meal-type="午餐">午餐</button>
-              <button type="button" class="pill-btn" data-meal-type="下午茶">下午茶</button>
+              <button type="button" class="pill-btn" data-meal-type="點心">點心</button>
               <button type="button" class="pill-btn" data-meal-type="晚餐">晚餐</button>
             </div>
             <button type="button" id="btn-random-meal" class="btn btn-amber">🎲 隨機抽一餐</button>
@@ -1550,7 +1550,7 @@
             <select id="am-meal-type" class="form-select" required>
               <option value="早餐">早餐</option>
               <option value="午餐">午餐</option>
-              <option value="下午茶">下午茶</option>
+              <option value="點心">點心</option>
               <option value="晚餐">晚餐</option>
             </select>
           </div>
@@ -1605,15 +1605,15 @@
     const PRELOADED_MEALS = [
       { date: '2026-11-30', mealType: '早餐', name: '可可莓果奇亞籽優格杯、水煮蛋', kcal: 238, protein: 15.2, carbs: 21.6, fat: 10.3, fiber: 3.5, note: '馬修優格100g、可可粉1g、奇亞籽1茶匙、冷凍藍莓25g、蔓越莓5顆、可可薏仁12g、水煮蛋1顆' },
       { date: '2026-11-30', mealType: '午餐', name: '茶鵝滷味拼盤、水蒸蔬菜、藜麥毛豆飯', kcal: 585, protein: 50.0, carbs: 38.5, fat: 25.3, fiber: 7.3, note: '茶鵝70g、滷豆乾2塊(75g)、滷豆皮2塊(45g)、滷鳥蛋2顆、青花菜/玉米筍3根/香菇/龍鬚菜約130g、藜麥毛豆飯80g' },
-      { date: '2026-11-30', mealType: '下午茶', name: '烤地瓜', kcal: 46, protein: 0.6, carbs: 10.7, fat: 0.1, fiber: 1.1, note: '兩口約38g' },
+      { date: '2026-11-30', mealType: '點心', name: '烤地瓜', kcal: 46, protein: 0.6, carbs: 10.7, fat: 0.1, fiber: 1.1, note: '兩口約38g' },
       { date: '2026-11-30', mealType: '晚餐', name: '洋蔥炒牛肉、上湯豆腐娃娃菜、烤地瓜', kcal: 499, protein: 34.6, carbs: 41.5, fat: 21.1, fiber: 5.0, note: '牛肉70g、洋蔥60g、嫩豆腐110g、娃娃菜80g、煎蛋0.4顆、上湯豬肉乾30g、烤地瓜77g' },
       { date: '2026-12-01', mealType: '早餐', name: '鮮蝦酪梨蛋捲餅', kcal: 370, protein: 25.1, carbs: 27.7, fat: 17.9, fiber: 5.2, note: '捲餅皮1片(45g)、雞蛋1顆、鮮蝦仁5-6尾(65g)、酪梨4塊(55g)' },
       { date: '2026-12-01', mealType: '午餐', name: '帶皮烤馬鈴薯、洋蔥炒牛肉、上湯豆腐娃娃菜', kcal: 463, protein: 29.8, carbs: 44.6, fat: 18.3, fiber: 5.5, note: '帶皮烤馬鈴薯7塊(135g)、牛肉70g、洋蔥50g、嫩豆腐80g、娃娃菜70g、煎蛋碎0.3顆、上湯豬肉乾12g、零星飯粒10g' },
-      { date: '2026-12-01', mealType: '下午茶', name: '無印良品焙茶拿鐵', kcal: 73, protein: 0.3, carbs: 14.7, fat: 1.5, fiber: 0.0, note: '1份17g、熱水沖泡' },
+      { date: '2026-12-01', mealType: '點心', name: '無印良品焙茶拿鐵', kcal: 73, protein: 0.3, carbs: 14.7, fat: 1.5, fiber: 0.0, note: '1份17g、熱水沖泡' },
       { date: '2026-12-01', mealType: '晚餐', name: '清蒸洋蔥金針菇豆腐鯛魚、燙菠菜', kcal: 235, protein: 29.0, carbs: 16.2, fat: 6.7, fiber: 4.9, note: '鯛魚片85g、嫩豆腐半盒150g、洋蔥半顆90g、金針菇45g、燙菠菜1/3碗65g' },
       { date: '2026-12-02', mealType: '早餐', name: '小饅頭夾毛豆香鬆、水煮蛋、無加糖高纖豆漿', kcal: 417.4, protein: 28.5, carbs: 45.6, fat: 15.2, fiber: 9.7, note: '黑糖/全麥小饅頭1顆(50g)、毛豆香鬆1小袋(10g)、水煮蛋1顆、統一陽光無加糖高纖豆漿400ml' },
       { date: '2026-12-02', mealType: '午餐', name: '21Plus藜麥毛豆嫩雞丁、青菜海帶丸子湯', kcal: 254.0, protein: 17.2, carbs: 18.1, fat: 12.7, fiber: 5.2, note: '21Plus藜麥毛豆嫩雞丁1包(100g)、青菜60g、海帶片30g、丸子1顆(28g)、清湯約450ml' },
-      { date: '2026-12-02', mealType: '下午茶', name: '博客蒜香黑胡椒雞胸肉', kcal: 112.0, protein: 20.0, carbs: 2.3, fat: 2.5, fiber: 0.0, note: '1包100g' },
+      { date: '2026-12-02', mealType: '點心', name: '博客蒜香黑胡椒雞胸肉', kcal: 112.0, protein: 20.0, carbs: 2.3, fat: 2.5, fiber: 0.0, note: '1包100g' },
       { date: '2026-12-02', mealType: '晚餐', name: '燙大陸妹、滷豆腐、扁食湯圓分食', kcal: 360.0, protein: 19.0, carbs: 32.6, fat: 17.0, fiber: 3.1, note: '燙大陸妹1盤(130g，微醬汁無肥肉燥)、滷豆腐1塊(65g)、扁食5顆、鮮肉湯圓1顆、豆芽菜30g、清湯2口' }
     ];
 
